@@ -1,0 +1,12 @@
+import re
+
+def find_longest_ORF(RNA_Seq):
+    if 'AUG' in RNA_Seq:
+        # loop through all poss AUGs
+        for AUG_Codon in re.finditer('AUG',RNA_Seq):
+            # substring - remaining sequence: find the first position of the AUG match
+            Remaining_Sequence = RNA_Seq[AUG_Codon.start():]
+            # identify stop codons and determin potential ORFs
+            for Stop_Codon in re.finditer('UAA|UGA|UAG', Remaining_Sequence):
+                ORFs = Remaining_Sequence[:Stop_Codon.end()]
+                print(ORFs)

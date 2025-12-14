@@ -1,0 +1,59 @@
+import os
+import re
+import Bio.Seq
+from Bio.Seq import Seq
+from Bio import SeqIO
+
+# Make the script’s folder the working directory
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+
+# Import Fasta seq
+F_DNA_Seq = SeqIO.parse("LOCUS_02460.fasta", "fasta")
+for seq_record in F_DNA_Seq:
+    print(f"Sequence ID: {seq_record.id}")
+    print(f"DNA Sequence length: {len(seq_record)}")
+
+# Translate Sequence to protein seq
+DNA_Seq = seq_record.seq
+RNA_Seq = DNA_Seq.transcribe()
+Protein_Seq = DNA_Seq.translate()
+
+# Convert Seq --> string to use re finder
+RNA_Seq_Str = str(RNA_Seq)
+
+# Find longest ORF - function
+def Find_Longest_ORF(RNA_Seq_Str):
+    # list of potential ORFS which pass testing
+    ORFs = []
+    if 'AUG' in RNA_Seq_Str:
+        # loop through all poss AUGs
+        for AUG_Codon in re.finditer('AUG',RNA_Seq_Str):
+            # substring - remaining sequence: find the first position of the AUG match
+            Remaining_Sequence = RNA_Seq_Str[AUG_Codon.start():]
+            # identify stop codons and determin potential ORFs
+            for Stop_Codon in re.finditer('UAA|UGA|UAG', Remaining_Sequence):
+                Potential_ORF = Remaining_Sequence[:Stop_Codon.end()]
+                # Check if potential ORFs are a multiple of 3
+                if len(Potential_ORF) % 3 == 0:
+                    ORFs.append(Potential_ORF)
+                    break # Get out of stop codon for loop to avoid interveining matches of stop codons!
+    ORFs.sort(key=len)
+    ORFs.reverse()
+    return ORFs[0]
+
+ORF_Seq_Str = Find_Longest_ORF(RNA_Seq_Str)
+
+# Get longest ORFs protein sequence
+ORF_Seq = Seq(ORF_Seq_Str)
+ORF_Protein_Seq = ORF_Seq.translate()
+
+# Print Results
+print(f"DNA Sequence: {DNA_Seq}")
+print("")
+print(f"RNA Sequence: {RNA_Seq}")
+print("")
+print(f"Translated Protein Sequence: {Protein_Seq}")
+print("")
+print(f"Longest ORF: {ORF_Seq_Str}")
+print("")
+print(f"Longest ORF Protein Sequence: {ORF_Protein_Seq}")

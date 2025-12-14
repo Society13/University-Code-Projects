@@ -1,0 +1,10 @@
+import os
+import Bio.Seq
+from Bio import Blast
+from Bio import SeqIO
+
+# Make the script’s folder the working directory
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+
+record = SeqIO.read("LOCUS_02460.fasta", "fasta")
+result_stream = Blast.qblast("blastn", "nt", record.seq)
